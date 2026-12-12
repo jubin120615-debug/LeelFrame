@@ -3,7 +3,7 @@ import math
 N,S=400,4
 INK=(52,22,30,255); GAP=(253,246,248,255); PINK=(242,140,165,255)
 def make(glyph):
-    base=Image.open('/home/claude/leelroll/tools/logo.png').convert('RGBA').resize((N,N))
+    base=Image.open('tools/logo_base.png').convert('RGBA').resize((N,N))
     img=Image.new('RGBA',(N*S,N*S),(0,0,0,0)); d=ImageDraw.Draw(img)
     cx,cy,r1,r2=310*S,310*S,80*S,68*S
     d.ellipse([cx-r1,cy-r1,cx+r1,cy+r1],fill=INK); d.ellipse([cx-r2,cy-r2,cx+r2,cy+r2],fill=GAP)
