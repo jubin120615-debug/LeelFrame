@@ -87,8 +87,8 @@ end
 -- 덤 항목: 계단 현상 · 저지연 · 리샘플링 (값을 바꿀 수 있는 것)
 ----------------------------------------------------------------------
 local AA_WORD = { [0] = "없음", "FXAA 낮음", "FXAA 높음", "CMAA", "CMAA2" }
-local LL_WORD = { [0] = "자동 감지", "사용 안 함", "기본 제공", "엔비디아 리플렉스", "리플렉스 + 부스트", "인텔 XeLL" }
-local RS_WORD = { [0] = "포인트", "바이리니어", "바이큐빅", "FidelityFX 1.0" }
+local LL_WORD = { [0] = "자동 감지", "사용 안 함", "기본 제공", "리플렉스", "리플렉스+부스트", "XeLL" }
+local RS_WORD = { [0] = "포인트", "바이리니어", "바이큐빅", "FSR 1.0" }
 
 local function CMAA2OK()
     if not AntiAliasingSupported then return nil end
@@ -279,6 +279,16 @@ function ns.Classify()
     if gs then s = math.min(s, gs + 1) end
     s = math.max(1, math.min(4, s))
     return ns.TIER_ORDER[s], why
+end
+
+-- 한글 받침 따라 「로 / 으로」 (ㄹ 받침은 로)
+function ns.Ro(word)
+    local b1, b2, b3 = (word or ""):byte(-3, -1)
+    if not b3 or b1 < 0xEA or b1 > 0xED then return "로" end
+    local code = (b1 % 16) * 4096 + (b2 % 64) * 64 + (b3 % 64) - 0xAC00
+    if code < 0 or code > 11171 then return "로" end
+    local jong = code % 28
+    return (jong == 0 or jong == 8) and "로" or "으로"
 end
 
 function ns.Tier()

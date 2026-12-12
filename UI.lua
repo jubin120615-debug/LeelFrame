@@ -101,7 +101,7 @@ local function BuildDiag(p)
     local y = 0
     p.gpu, p.gpuHint = Step(p, y, "1", "그래픽 카드", "게임이 알려 줌", GREEN); y = y - 44
     local vr = CreateFrame("CheckButton", nil, p); vr:SetSize(16, 16); vr:SetPoint("TOPRIGHT", -150, y + 25)
-    vr.box = ns.RoundRect(vr, 4, DARK, "BACKGROUND")
+    vr.box = ns.RoundPlate(vr, 4, { 0.06, 0.05, 0.05 }, C.edge)
     vr.ck = Text(vr, 12, C.acc, "v"); vr.ck:SetPoint("CENTER")
     vr.t = Text(vr, 11, GREY, "그래픽 메모리 4GB 이하"); vr.t:SetPoint("LEFT", vr, "RIGHT", 4, 0)
     vr:SetScript("OnClick", function() ns.db.diag.lowVram = not ns.db.diag.lowVram; ns.Refresh() end)
@@ -192,7 +192,8 @@ local function RefreshDiag(p)
     if ns.db.tier and ns.db.tier ~= auto then
         lines[#lines + 1] = ("|cfff2b3c2%s|r 직접 골랐어요 (진단은 %s)"):format(ns.TIER_NAME[tier], ns.TIER_NAME[auto])
     else
-        lines[#lines + 1] = ("|cfff2b3c2%s|r 으로 봤어요 · %s"):format(ns.TIER_NAME[tier], table.concat(why, " · "))
+        local nm = ns.TIER_NAME[tier]
+        lines[#lines + 1] = ("|cfff2b3c2%s|r%s 봤어요 · %s"):format(nm, ns.Ro(nm), table.concat(why, " · "))
     end
     local t = ns.TIERS[tier]
     local function W2(key) for _, o in ipairs(ns.OPTS) do if o.key == key then return ns.Word(o, ns.ValueOf(o, t[key])) end end end
@@ -220,8 +221,8 @@ local function BuildList(p)
     p.mode = Seg(p, { { "평소", false }, { "공격대 · 전장", true } }, function() return raidView end, function(v) raidView = v end)
     p.mode:SetPoint("TOPLEFT", 0, 0)
     p.tier = Text(p, 11, GREY); p.tier:SetPoint("TOPRIGHT", 0, -4)
-    local hc = Text(p, 10, GREY, "지금"); hc:SetPoint("TOPRIGHT", -150, -32)
-    local hr = Text(p, 10, GREY, "추천"); hr:SetPoint("TOPRIGHT", -62, -32)
+    local hc = Text(p, 10, GREY, "지금"); hc:SetPoint("TOPRIGHT", -152, -32)
+    local hr = Text(p, 10, GREY, "추천"); hr:SetPoint("TOPRIGHT", -54, -32)
     -- 스크롤 칸
     local clip = CreateFrame("ScrollFrame", nil, p)
     clip:SetPoint("TOPLEFT", 0, -46); clip:SetPoint("BOTTOMRIGHT", 0, 70)
@@ -244,9 +245,10 @@ local function Row(p, i)
     local r = p.rows[i]
     if r then return r end
     r = CreateFrame("Frame", nil, p.body); r:SetSize(W - 40, 24)
-    r.l = Text(r, 12, C.tx); r.l:SetPoint("LEFT", 0, 0); r.l:SetWidth(250); r.l:SetJustifyH("LEFT")
-    r.c = Text(r, 12, GREY); r.c:SetPoint("RIGHT", -128, 0); r.c:SetJustifyH("RIGHT")
-    r.r = Text(r, 12, C.tx); r.r:SetPoint("RIGHT", -56, 0); r.r:SetJustifyH("RIGHT")
+    r.l = Text(r, 12, C.tx); r.l:SetPoint("LEFT", 0, 0); r.l:SetJustifyH("LEFT")
+    r.c = Text(r, 12, GREY); r.c:SetPoint("RIGHT", -152, 0); r.c:SetWidth(92); r.c:SetJustifyH("RIGHT"); r.c:SetWordWrap(false)
+    r.r = Text(r, 12, C.tx); r.r:SetPoint("RIGHT", -54, 0); r.r:SetWidth(92); r.r:SetJustifyH("RIGHT"); r.r:SetWordWrap(false)
+    r.l:SetWidth(W - 40 - 250)
     r.b = Badge(r, "", GREEN, false); r.b:SetPoint("RIGHT", 0, 0)
     r.line = Line(r, -23)
     p.rows[i] = r
