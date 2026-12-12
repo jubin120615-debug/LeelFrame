@@ -9,6 +9,7 @@
 ## SavedVariables: LeelFrameDB
 ## OptionalDeps: LeelUI
 ## IconTexture: Interface\AddOns\LeelFrame\media\icon
+## X-Curse-Project-ID: 1871006
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
