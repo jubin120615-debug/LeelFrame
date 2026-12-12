@@ -92,6 +92,7 @@ C_VideoOptions = { GetGxAdapterInfo = function() return { { name = "NVIDIA GeFor
   IsSecondaryLightingSupported = function() return true end, IsPBRWaterSupported = function() return true end,
   IsSpellVisualDensitySystemSupported = function() return true end }
 GetPhysicalScreenSize = function() return 1920, 1080 end
+UIParent.GetEffectiveScale = function() return 0.64 end
 GetFramerate = function() return 97 end
 GetNetStats = function() return 0, 0, 30, 38 end
 IsGraphicsSettingValueSupported = function(c, v) return 0 end

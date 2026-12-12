@@ -3,7 +3,7 @@
 
 local ADDON, ns = ...
 local C = ns.C
-local W, H = 500, 600
+local W, H = 540, 640
 local GREEN = { 0.56, 0.82, 0.56 }
 local YELLOW = { 1, 0.83, 0.42 }
 local GREY = { 0.66, 0.6, 0.58 }
@@ -18,7 +18,7 @@ local raidView = false
 -- 작은 부품
 ----------------------------------------------------------------------
 local function Text(p, size, color, txt)
-    local fs = ns.Font(p, size or 12, color or C.tx)
+    local fs = ns.Font(p, (size or 12) + 1, color or C.tx)   -- 한글이 작으면 뭉개져서 한 칸 크게
     if txt then fs:SetText(txt) end
     return fs
 end
@@ -399,7 +399,12 @@ local function BuildFps(p)
     local mh = Text(p, 11, GREY, "화면에 fps · 지연 · 등급 · 끌어서 옮겨요"); mh:SetPoint("TOPLEFT", 0, y - 20)
     p.meter = Seg(p, { { "켬", true }, { "끔", false } }, function() return ns.db.meter and true or false end,
         function(v) ns.db.meter = v; if ns.MeterUpdate then ns.MeterUpdate() end end)
-    p.meter:SetPoint("TOPRIGHT", 0, y)
+    p.meter:SetPoint("TOPRIGHT", 0, y); y = y - 44
+    local zt = Text(p, 13, C.tx, "창 크기"); zt:SetPoint("TOPLEFT", 0, y - 3)
+    local zh = Text(p, 11, GREY, "100%가 화면 픽셀에 딱 맞아 가장 또렷해요"); zh:SetPoint("TOPLEFT", 0, y - 20)
+    p.zoom = Seg(p, { { "100%", 1 }, { "125%", 1.25 }, { "150%", 1.5 } }, function() return ns.db.zoom or 1 end,
+        function(v) ns.db.zoom = v; ns.ApplyScale() end)
+    p.zoom:SetPoint("TOPRIGHT", 0, y)
 end
 
 local function RefreshFps(p)
@@ -412,7 +417,7 @@ local function RefreshFps(p)
         p.capBig:SetText("")
         p.capHint:SetText("진단 탭에서 30초 재면 추천해 줘요\n평소 꾸준히 나오는 값으로 80 · 100 · 120 중에서")
     end
-    p.cap:Update(); p.bk:Update(); p.rs:Update(); p.meter:Update()
+    p.cap:Update(); p.bk:Update(); p.rs:Update(); p.meter:Update(); p.zoom:Update()
     for _, s in ipairs(p.st) do s.Update() end
     p.rsHint:SetText(ResHint(ns.Resolution()))
 end
@@ -433,6 +438,20 @@ function ns.ShowTab(i)
     cur = i
     for k, pg in ipairs(pages) do pg:SetShown(k == i); tabs[k]:SetOn(k == i) end
     ns.Refresh()
+end
+
+-- 화면 1픽셀 = 창 1칸 (또렷하게) · 창 크기 125 · 150% 는 그 배수
+function ns.PixelScale(z)
+    local _, h = GetPhysicalScreenSize()
+    if not h or h <= 0 then return 1 end
+    local base = math.max(1, math.floor(h / 1080 + 0.25))       -- FHD · QHD = 1 · 4K = 2
+    local ui = UIParent:GetEffectiveScale()
+    if not ui or ui <= 0 then return 1 end
+    return (768 / h) * base * (z or (ns.db and ns.db.zoom) or 1) / ui
+end
+function ns.ApplyScale()
+    if win then win:SetScale(ns.PixelScale()) end
+    if ns.MeterScale then ns.MeterScale() end
 end
 
 local function Build()
@@ -460,7 +479,7 @@ local function Build()
     local sep = win:CreateTexture(nil, "ARTWORK"); sep:SetTexture(ns.WHITE); sep:SetVertexColor(1, 1, 1, 0.08); sep:SetHeight(1)
     sep:SetPoint("TOPLEFT", 20, -86); sep:SetPoint("TOPRIGHT", -20, -86)
     BuildDiag(pages[1]); BuildList(pages[2]); BuildFps(pages[3])
-    win:SetScript("OnShow", function() ns.Refresh() end)
+    win:SetScript("OnShow", function() ns.ApplyScale(); ns.Refresh() end)
     win:Hide()
 end
 

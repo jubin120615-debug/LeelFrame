@@ -10,7 +10,7 @@ local function Build()
     m:SetSize(150, 24); m:SetFrameStrata("MEDIUM"); m:SetClampedToScreen(true)
     m:SetMovable(true); m:EnableMouse(true); m:RegisterForDrag("LeftButton"); m:RegisterForClicks("RightButtonUp")
     ns.RoundPlate(m, 12, { 0.11, 0.08, 0.075, 0.88 }, C.edge)
-    m.t = ns.Font(m, 12, C.tx); m.t:SetPoint("CENTER")
+    m.t = ns.Font(m, 13, C.tx); m.t:SetPoint("CENTER")
     local pos = ns.db.meterPos
     if pos then m:SetPoint(pos[1], UIParent, pos[1], pos[2], pos[3]) else m:SetPoint("TOP", 0, -8) end
     m:SetScript("OnDragStart", m.StartMoving)
@@ -39,10 +39,15 @@ local function Build()
     end)
 end
 
+function ns.MeterScale()
+    if m and ns.PixelScale then m:SetScale(ns.PixelScale(1)) end
+end
+
 function ns.MeterUpdate()
     if not ns.db then return end
     if ns.db.meter then
         if not m then Build() end
+        ns.MeterScale()
         m:Show()
     elseif m then
         m:Hide()
