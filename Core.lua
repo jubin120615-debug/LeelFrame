@@ -237,8 +237,9 @@ function ns.Measuring() return meas ~= nil end
 function ns.StopMeasure() if meas then meas.f:SetScript("OnUpdate", nil); meas = nil end end
 
 -- 프레임 고정 추천: 대부분(하위 20%) 나오는 값보다 조금 낮은 후보
+--   60도 못 넘으면 nil (고정보다 등급을 낮추는 게 먼저)
 function ns.CapFor(p20)
-    local best = ns.CAPS[1]
+    local best
     for _, c in ipairs(ns.CAPS) do if p20 and c <= p20 * 0.95 then best = c end end
     return best
 end

@@ -203,7 +203,8 @@ local function RefreshDiag(p)
     else
         lines[#lines + 1] = "공격대 · 전장 탭은 그림자 · 계산 효과 · 입자를 한 단계 낮게 맞춰 둬요"
     end
-    if r then lines[#lines + 1] = ("프레임 고정 |cfff2b3c2%d|r 추천 · 창 내리면 30"):format(ns.CapFor(r.p20)) end
+    if r and ns.CapFor(r.p20) then lines[#lines + 1] = ("프레임 고정 |cfff2b3c2%d|r 추천 · 창 내리면 30"):format(ns.CapFor(r.p20))
+    elseif r then lines[#lines + 1] = "프레임이 60보다 낮게 나와서 고정은 안 해요 · 등급을 낮추는 게 먼저예요" end
     p.why:SetText(table.concat(lines, "\n"))
     local n = ns.Diff(tier, false) + ns.Diff(tier, true)
     p.apply:SetLabel(n > 0 and ("이대로 맞추기 (%d)"):format(n) or "다 맞아요")
@@ -409,7 +410,10 @@ end
 
 local function RefreshFps(p)
     local r = ns.db.diag.result
-    if r then
+    if r and not ns.CapFor(r.p20) then
+        p.capBig:SetText("")
+        p.capHint:SetText(("진단에서 대부분 %d 정도 나왔어요 · 60보다 낮으면 고정보다\n진단 탭에서 등급을 한 단계 낮추는 게 먼저예요"):format(r.p20))
+    elseif r then
         local c = ns.CapFor(r.p20)
         p.capBig:SetText(c)
         p.capHint:SetText(("진단에서 대부분 %d 이상 나왔어요 · 조금 낮게 고정하면\n발열 · 팬 소음이 줄고 끊김 체감이 적어요"):format(r.p20))
